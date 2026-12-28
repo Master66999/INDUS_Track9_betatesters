@@ -727,6 +727,9 @@ def _word_diff_tokens(left: str, right: str) -> List[Dict[str, str]]:
 # ── FastAPI App & Static Serving ──────────────────────────────────────────────
 
 app = FastAPI(title="PrismBench Arena v2", version="2.0.0")
+from invention import router as invention_router
+app.include_router(invention_router)
+
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
