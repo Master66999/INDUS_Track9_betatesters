@@ -1,0 +1,200 @@
+/* ==========================================================================
+   PrismBench Arena v2 — MODERN PHARMACY / CLINICAL BENCH THEME (TRACK 09)
+   Clean Dispensary Mint-White, Pharmacy Emerald Cross, Rx Lab Strips,
+   Capsule Controls, Blister-Pack Heatmap & Night-Shift Apothecary Dark
+   ========================================================================== */
+
+:root,
+[data-theme="obsidian"],
+[data-theme="paper"] {
+  --bg: #F2F9F7;
+  --surface: #FFFFFF;
+  --surface-alt: #E7F4F0;
+  --surface-hover: #DCF0EA;
+  --border: #CBE5DD;
+  --border-strong: #9ED0C2;
+  --ink: #0F2922;
+  --ink-soft: #1F443A;
+  --muted: #496D63;
+  --dim: #6C8E85;
+
+  --cyan: #0A7B61;
+  --cyan-soft: rgba(10, 123, 97, 0.11);
+  --magenta: #0284C7;
+  --magenta-soft: rgba(2, 132, 199, 0.11);
+  --gold: #D97706;
+  --gold-soft: #FFFBEB;
+  --emerald: #059669;
+  --emerald-soft: #ECFDF5;
+  --crimson: #DC2626;
+  --crimson-soft: #FEF2F2;
+  --shadow-xs: 0 1px 2px rgba(10, 123, 97, 0.06);
+  --shadow-sm: 0 6px 18px -8px rgba(10, 123, 97, 0.18);
+  --shadow-lg: 0 22px 52px -20px rgba(10, 123, 97, 0.28);
+}
+
+[data-theme="paper"] {
+  --bg: #0A1815;
+  --surface: #112621;
+  --surface-alt: #16312B;
+  --surface-hover: #1C3D35;
+  --border: #1F4A40;
+  --border-strong: #2C6457;
+  --ink: #ECFAF5;
+  --ink-soft: #CBEADF;
+  --muted: #8EBAB0;
+  --dim: #6C988E;
+
+  --cyan: #2DD4BF;
+  --cyan-soft: rgba(45, 212, 191, 0.15);
+  --magenta: #38BDF8;
+  --magenta-soft: rgba(56, 189, 248, 0.15);
+  --gold: #FBBF24;
+  --gold-soft: rgba(251, 191, 36, 0.14);
+  --emerald: #34D399;
+  --emerald-soft: rgba(52, 211, 153, 0.14);
+  --crimson: #F87171;
+  --crimson-soft: rgba(248, 113, 113, 0.14);
+}
+
+body {
+  background-color: var(--bg) !important;
+  background-image:
+    radial-gradient(circle at 12% 4%, rgba(13, 148, 136, 0.09), transparent 34%),
+    radial-gradient(circle at 88% 8%, rgba(2, 132, 199, 0.07), transparent 36%),
+    linear-gradient(rgba(10, 123, 97, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(10, 123, 97, 0.04) 1px, transparent 1px) !important;
+  background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px !important;
+  color: var(--ink) !important;
+}
+
+/* Header with Pharmacy Cross Mark */
+.telemetry-bar {
+  background: var(--surface) !important;
+  border-bottom: 3px solid var(--cyan) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+.brand-mark {
+  background: linear-gradient(135deg, #0A7B61, #0D9488) !important;
+  border: none !important;
+  border-radius: 11px !important;
+  position: relative;
+}
+.brand-mark svg { opacity: 0; }
+.brand-mark::after {
+  content: '+';
+  position: absolute;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  line-height: 1;
+}
+
+/* Rx Clinical Bench Strip (Injected by pharmacy-fx.js) */
+.rx-bench-strip {
+  max-width: 1440px;
+  margin: 18px auto 0;
+  padding: 0 24px;
+}
+.rx-bench-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 13px 18px;
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-left: 6px solid var(--cyan);
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+}
+.rx-bench-left { display: flex; align-items: center; gap: 14px; }
+.rx-badge-sym {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--cyan-soft);
+  color: var(--cyan);
+  display: grid;
+  place-items: center;
+  font-family: Georgia, serif;
+  font-weight: 700;
+  font-size: 1.45rem;
+  border: 1px solid rgba(10, 123, 97, 0.25);
+}
+.rx-bench-kicker {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: var(--cyan);
+  text-transform: uppercase;
+}
+.rx-bench-title {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: var(--ink);
+}
+.rx-bench-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.rx-chip {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+.rx-chip.ok {
+  background: var(--cyan-soft);
+  border-color: rgba(10, 123, 97, 0.35);
+  color: var(--cyan);
+}
+
+/* Panels & Arena Cards → Clinical Dispensary Panels */
+.panel, .arena-card, .suite-card, .evidence-item, .archive-item {
+  border: 1.5px solid var(--border) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+.control-deck { border-top: 4px solid var(--cyan) !important; }
+.judge-panel { border-top: 4px solid var(--magenta) !important; }
+.arena-card { border-top: 3.5px solid var(--cyan) !important; }
+.arena-card.winner { border-color: var(--emerald) !important; border-top-width: 5px !important; }
+
+/* Capsule Controls */
+.btn-launch {
+  background: linear-gradient(135deg, #0A7B61, #0D9488) !important;
+  border-radius: 999px !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 14px -4px rgba(10, 123, 97, 0.45) !important;
+}
+[data-theme="paper"] .btn-launch { color: #06211B !important; }
+.btn-secondary, .btn-micro, .preset-chip, .model-chip, .cmd-trigger, .btn-icon, .btn-ghost {
+  border-radius: 999px !important;
+}
+
+/* Blister-Pack Heatmap */
+.hm-cell {
+  border-radius: 999px !important;
+  border: 1px solid rgba(10, 123, 97, 0.14) !important;
+}
+
+/* Probability Bars */
+.prob-fill {
+  background: linear-gradient(90deg, var(--cyan), var(--magenta)) !important;
+}
+
+/* Nav Tab Active Emerald */
+.nav-tab.active {
+  color: var(--cyan) !important;
+  border-bottom-color: var(--cyan) !important;
+}
