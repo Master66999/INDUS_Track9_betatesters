@@ -1,131 +1,180 @@
-# PrismBench Arena v2 — Track 09 (Beta Testers OS)
+# PrismBench Arena v2 — Track 09 (Beta Testers · Clinical Model Dispensary)
 
-A flagship **Cyber-Lab Telemetry Observatory** for stress-testing Sarvam flagship models, Token Factory beta endpoints, and **any unreleased early-access model ID** side by side — now upgraded to **v2 OS standard** with **SQLite WAL + FTS5 persistence**, **Batch Torture-Test Suite Runner**, **Token-Diff & JSON Schema Comparator**, **Elo / P95 Latency Analytics**, **Sarvam Prism calibrated rubric judging**, **Obsidian Carbon / Clean Lab Paper** dual-theme toggle, and a `⌘K` Command Palette.
+> **Special Track · Early Exclusive Access — Beta Testers**  
+> *"Push unreleased Sarvam AI models to the limit, build creative apps or wild test harnesses, and share hands-on product feedback with the Sarvam team."*
 
-## System Architecture
+**PrismBench Arena v2** is a full-stack, SQLite-backed **multi-model evaluation observatory** styled with a crisp **Modern Pharmacy / Clinical Model Dispensary** interface (Daylight Dispensary + Night-Shift Apothecary dark mode).
+
+---
+
+## System Design & Architecture
 
 ```mermaid
-flowchart LR
-    U["Beta Tester Observatory<br/>6 Workspaces + ⌘K Palette<br/>Obsidian / Paper Theme"] -->|REST JSON| F["FastAPI Orchestrator<br/>127.0.0.1:8009"]
-    F -->|ThreadPoolExecutor| M1["sarvam-105b / conversations"]
-    F -->|ThreadPoolExecutor| M2["Token Factory Betas<br/>glm5.3 · gemma4 · qwen38 · deepseekv4.1"]
-    F -->|ThreadPoolExecutor| M3["Custom Unreleased Model IDs<br/>(custom_models table)"]
-    M1 & M2 & M3 -->|Latency · tok/s · HTTP · JSON| E["Metric Enricher + Diff Engine"]
-    E --> DB[("SQLite WAL + FTS5<br/>prismbench.db")]
-    U -->|POST /api/judge| P["Sarvam Prism<br/>decisions.create"]
-    P -.->|Graceful fallback| FB["sarvam-105b JSON Rubric"]
-    P & FB -->|Verdicts & Elo Updates| DB
-    DB --> AN["Analytics Engine<br/>Elo · P95 · Heatmap · CSV"]
-    DB --> EX["Feedback Composer<br/>.md / .json Reports"]
+flowchart TB
+    subgraph UI["Clinical Dispensary UI (Daylight Mint / Night-Shift Apothecary)"]
+        W1["⚡ Live Arena<br/>(Parallel Model Matrix + Beta Slots)"]
+        W2["▦ Torture Suites<br/>(Batch Multi-Prompt Runner)"]
+        W3["⇄ Diff Lab<br/>(Line/Word Diff + JSON Schema Check)"]
+        W4["◈ Leaderboard & Telemetry<br/>(Win-Rate, Avg/P95 Lat, Tok/s, 16-Wk Heatmap)"]
+        W5["◷ Run Archive<br/>(SQLite FTS5 BM25 Search)"]
+        W6["▤ Feedback Composer<br/>(Markdown Bug Reports)"]
+        DOSSIER["℞ Technical Dossier<br/>(Catalog · Presets · API · SDK · Error Matrix)"]
+        INV["⚡ Adversarial Prompt Mutator<br/>(5 Fuzz Mutations + Live Probe)"]
+    end
+
+    subgraph API["FastAPI Backend (app.py + invention.py · :8009)"]
+        POOL["ThreadPoolExecutor<br/>(Parallel chat.completions_v2)"]
+        JUDGE["Sarvam Prism Judge<br/>(decisions.create + 105B fallback)"]
+        FUZZ["Adversarial Mutator<br/>(Jaccard Lexical Drift Engine)"]
+        EXP["CSV / Markdown Exporters"]
+        FTS["SQLite FTS5 Search (⌘K)"]
+    end
+
+    subgraph DB["SQLite WAL (prismbench.db)"]
+        TABLES["benchmark_runs · model_results · judge_verdicts<br/>test_suites · custom_models · feedback_reports<br/>settings · bench_fts"]
+    end
+
+    subgraph SARVAM["Sarvam AI Platform (sarvamai 0.1.52)"]
+        TF["Token Factory (/v2)<br/>& Custom Unreleased Beta IDs"]
+        PRISM["Sarvam Prism<br/>(noul / choice / score)"]
+        LLM["Sarvam 105B<br/>& Conversations"]
+    end
+
+    UI --> API
+    API <--> DB
+    API --> SARVAM
 ```
 
-## Database ER Overview (`prismbench.db`, SQLite WAL + FTS5)
+---
+
+## Entity-Relationship Overview (`prismbench.db`)
 
 ```mermaid
 erDiagram
-    TEST_SUITES ||--o{ BENCHMARK_RUNS : "optional suite_id"
-    BENCHMARK_RUNS ||--o{ MODEL_RESULTS : "has cells"
-    BENCHMARK_RUNS ||--o{ JUDGE_VERDICTS : "judged by"
-    BENCHMARK_RUNS {
-        int id PK
-        string run_uid UK
+    benchmark_runs ||--o{ model_results : contains
+    benchmark_runs ||--o{ judge_verdicts : evaluated_by
+    test_suites ||--o{ benchmark_runs : launches
+    benchmark_runs {
+        string id PK
         string prompt
         string reasoning_effort
-        float avg_latency_ms
+        float temperature
+        int max_tokens
         string created_at
     }
-    MODEL_RESULTS {
-        int id PK
-        int run_id FK
+    model_results {
+        string id PK
+        string run_id FK
         string model_id
-        string status "ok | error"
+        string status
         int http_code
-        float latency_ms
+        int latency_ms
+        int total_tokens
         float tokens_per_sec
-        int json_valid
-        int flagged_bug
-        string bug_note
+        bool json_valid
+        bool flagged_bug
     }
-    JUDGE_VERDICTS {
-        int id PK
-        int run_id FK
+    judge_verdicts {
+        string id PK
+        string run_id FK
         string winner_model
         float accuracy_prob
         string indic_tier
-        string judge_source "sarvam-prism | sarvam-105b-fallback"
+        string judge_source
     }
-    CUSTOM_MODELS {
-        int id PK
-        string model_id UK
+    custom_models {
+        string model_id PK
         string display_name
         string tier_note
     }
-    FEEDBACK_REPORTS {
-        int id PK
+    feedback_reports {
+        string id PK
         string title
-        string tags_json
         string markdown_body
     }
 ```
 
-- **Auto-seeded on startup**:
-  - **4 built-in torture-test suites** (*Indic Nuance & Idioms*, *Strict JSON & Tool-Calling*, *Reasoning & Paradoxes*, *Adversarial Safety & Prompt Injection*)
-  - **3 baseline benchmark runs** across `sarvam-105b`, `sarvam-105b-conversations`, `glm5.3-flash`, `gemma4`, `qwen38-27b`, and `deepseekv4.1-flash-1017` (including realistic JSON escaping failure, HTTP 404 gate isolation, bug flags, and both `sarvam-prism` and `sarvam-105b-fallback` verdicts!)
-  - **`bench_fts` FTS5 index**: full-text search across prompts, model outputs, error messages, bug notes, test suites, and feedback reports.
+---
 
-## 6 Cyber-Lab Observatory Workspaces
+## Model Catalog (7 Built-In + Unlimited Beta Slots)
 
-1. **Live Arena Console** — 1-click torture-test presets, `reasoning_effort` / temperature / max-token controls, parallel execution, custom unreleased model slot manager (DB-backed), reasoning trace inspector, inline `🐞 FLAG BUG` persistence, and automated **Sarvam Prism** judge.
-2. **Torture-Test Suites & Batch Runner** — browse built-in & create custom multi-prompt suites, launch `/api/suite-run` across selected models, and inspect the live **Prompt × Model Pass-Rate Matrix**.
-3. **Side-by-Side Diff Lab** — select any two model outputs from a run for synchronized line-level or word-level diff (`emerald` insertions, `crimson` deletions) plus automatic **RFC-8259 JSON Schema Validator & Key Diff**.
-4. **Model Leaderboard & Telemetry** — Elo/win-rate crown table, custom SVG **Avg vs P95 Latency** bars, SVG **Tokens/sec** bars, error-rate & HTTP gate breakdown cards, judge source split, **16-week eval activity heatmap**, and raw CSV export.
-5. **Run History Archive (FTS5)** — instant full-text search across prompts/outputs/errors, suite/bug/error filters, and one-click **Inspect**, **Diff**, **Re-run**, or **Delete**.
-6. **Sarvam Feedback Composer** — auto-aggregates flagged bugs, HTTP errors, and Prism verdicts into a paste-ready Markdown report, persisted in `feedback_reports` with `.md` / `.json` downloads.
+| Model ID | Family | Tier | Notes |
+|---|---|---|---|
+| `sarvam-105b` | Sarvam | `flagship` | General reasoning & Indic flagship (default ON) |
+| `sarvam-105b-conversations` | Sarvam | `conversational` | Dialogue-tuned Sarvam 105B variant (default ON) |
+| `glm5.3-flash` | Token Factory | `beta-fast` | High-speed GLM 5.3 Flash beta endpoint |
+| `gemma4` | Token Factory | `beta` | Gemma 4 early-access deployment |
+| `qwen38-27b` | Token Factory | `beta` | Qwen 3.8 27B reasoning & code model |
+| `deepseekv4.1-flash-1017` | Token Factory | `beta-fast` | DeepSeek v4.1 Flash (1017 snapshot) |
+| `deepseekv4.1-flash-1017-interactive` | Token Factory | `beta-interactive` | Interactive low-latency DeepSeek v4.1 Flash |
 
-Plus **`⌘K` Command Palette** (FTS5 search + workspace/theme jump actions) and **Obsidian Carbon (Dark) / Clean Lab Paper (Light)** theme toggle!
+> Add any unreleased early-access model ID directly in the **BETA SLOT** bar — persisted inside SQLite `custom_models`.
 
-## Sarvam Product Matrix
+---
 
-| Product | SDK / Endpoint | Role in PrismBench Arena v2 |
-| --- | --- | --- |
-| **Token Factory / Beta Models** | `client.chat.completions_v2(model=..., reasoning_effort=...)` | Parallel benchmarking across `sarvam-105b`, `sarvam-105b-conversations`, `glm5.3-flash`, `gemma4`, `qwen38-27b`, `deepseekv4.1-flash-1017`, `deepseekv4.1-flash-1017-interactive`, plus custom unreleased IDs. |
-| **Sarvam Prism** | `client.decisions.create(model="sarvam-prism", ...)` | Calibrated rubric judge returning `accuracy_pass` (`noul`), `winner_pick` (`choice`), and `indic_nuance` (`score`) with automatic `sarvam-105b` JSON fallback. |
-| **Indic Evaluation Suites** | 4 built-in + custom suites | Hinglish sarcasm, Tamil idioms, Devanagari math, Bengaluru Kannadish Bulbul-ready checklists, strict JSON escaping, logic paradoxes, and prompt-injection defense. |
-
-## Custom Unreleased Beta Model Guide
-
-1. In **Live Arena**, type any unreleased or early-access model ID into the **BETA SLOT** field (e.g., `sarvam-next-preview`).
-2. Click **+ ADD MODEL SLOT** (or press `Enter`). It persists in SQLite `custom_models` across restarts.
-3. If the API key is not allow-listed for that ID, the observatory isolates the failure with its exact HTTP code and diagnostic hint without interrupting other parallel models.
-
-## API Endpoints
+## Complete API Reference
 
 | Method | Endpoint | Purpose |
-| --- | --- | --- |
-| `GET` | `/api/health` | Status, `api_key_configured` flag (never key value), models, presets, DB counts |
-| `GET` | `/api/overview` | Full dashboard snapshot (summary KPIs, models, suites, recent runs, flagged bugs, settings) |
-| `GET` / `POST` | `/api/runs`, `/api/runs/{id}` (`GET`/`DELETE`) | List, inspect, or delete persisted benchmark runs |
-| `POST` | `/api/arena-run` | Run prompt across models in parallel (`ThreadPoolExecutor`) & persist to SQLite |
-| `POST` | `/api/suite-run` | Execute entire multi-prompt suite across selected models & return pass-rate matrix |
-| `GET` / `POST` / `PUT` / `DELETE` | `/api/suites`, `/api/suites/{id}` | Full CRUD for torture-test suites (built-ins protected) |
-| `GET` / `POST` / `DELETE` | `/api/custom-models`, `/api/custom-models/{id}` | Manage custom unreleased beta model slots |
-| `POST` | `/api/judge` | Run Sarvam Prism rubric judge (or 105B fallback) & persist verdict |
-| `POST` | `/api/results/{id}/flag` | Toggle `flagged_bug` & `bug_note` on a model result (re-indexed in FTS5) |
-| `GET` / `POST` | `/api/diff` | Word/line diff comparator + RFC-8259 JSON schema key diff |
-| `GET` | `/api/analytics` | Elo leaderboard, avg/p95 latency, tok/s, error codes, judge split, 16-week heatmap |
-| `GET` | `/api/search?q=` | SQLite FTS5 search across prompts, outputs, errors, bug notes, suites & reports |
-| `GET` / `POST` / `DELETE` | `/api/feedback-reports`, `/api/feedback-export` | Auto-aggregate, save, list, and delete Sarvam team Markdown reports |
-| `GET` | `/api/export/markdown/{report_id}` | Download saved feedback report as `.md` |
-| `GET` | `/api/export/csv` | Download raw telemetry matrix CSV |
-| `GET` / `POST` | `/api/settings` | Persist UI settings (e.g., `obsidian` / `paper` theme) |
+|---|---|---|
+| `GET` | `/api/health` | Status, `api_key_configured`, catalog models, 8 torture presets, `db_counts` |
+| `GET` | `/api/overview` | Full dashboard hydration across all 6 workspaces |
+| `POST` | `/api/arena-run` | Parallel multi-model runner via `chat.completions_v2` |
+| `POST` | `/api/suite-run` | Batch multi-prompt suite executor |
+| `POST` | `/api/judge` | `sarvam-prism` rubric judge (`accuracy_pass`, `winner_pick`, `indic_tier`) + 105B fallback |
+| `POST` | `/api/diff` | Line/word diff + JSON key comparator |
+| `GET/POST/DELETE` | `/api/custom-models` | Manage unreleased beta model IDs |
+| `GET/POST/DELETE` | `/api/suites` | Browse built-in or create custom torture-test suites |
+| `POST` | `/api/results/{result_id}/flag` | Flag bugs/observations (auto-indexed in FTS5 & feedback exports) |
+| `POST` | `/api/feedback-export` | Generate paste-ready Markdown report for the Sarvam team |
+| `GET` | `/api/feedback-reports` | Saved reports library |
+| `GET` | `/api/analytics` | Win-rate leaderboard, avg/p95 latency, tok/s, error rates, 16-week heatmap |
+| `GET` | `/api/search?q=` | SQLite FTS5 BM25 search across prompts, outputs, errors, suites & reports |
+| `GET` | `/api/export/csv` | Raw telemetry CSV export |
+| `GET` | `/api/export/markdown/{report_id}` | Download saved report `.md` |
+| `POST` | `/api/invention/mutator` | **Adversarial Prompt Mutator**: 5 red-team fuzz mutations, Jaccard drift & optional live `105B` probe |
+
+---
+
+## Adversarial Prompt Mutator (`invention.py`)
+
+Five automated red-team fuzzing strategies:
+1. **Code-Mix Perturbation** — injects natural Hinglish conversational framing
+2. **OCR / Typo Noise** — vowel drops & common keyboard transpositions
+3. **Negation Trap** — flips default reasoning constraints
+4. **Strict JSON Injection** — tests minified schema obedience under pressure
+5. **Context Dilution** — injects unrelated log markers to test attention drift
+
+Each mutation reports exact **Jaccard Lexical Drift** `1 − |A ∩ B| / |A ∪ B|` and optionally executes a live latency-timed `sarvam-105b-conversations` probe.
+
+---
+
+## UI/UX Design System (Pharmacy / Clinical Model Dispensary)
+
+- **Daylight Dispensary (`data-theme="obsidian"`):** Mint-white (`#F2F9F7`), sterile white cards (`#FFFFFF`), emerald cross (`#0A7B61`), clinical teal (`#0D9488`), sky blue (`#0284C7`), capsule pill controls, and blister-pack circular heatmap.
+- **Night-Shift Apothecary (`data-theme="paper"`):** Deep pine-slate (`#0A1815`), panel (`#112621`), bright clinical mint (`#2DD4BF`), cool sky (`#38BDF8`).
+- **Typography:** `Plus Jakarta Sans` (UI & headers) + `JetBrains Mono` (tabular metrics, JSON, diffs, API specs).
+
+---
+
+## HTTP Error Diagnostics
+
+| Code | Cause | Fix |
+|---|---|---|
+| `401` | Invalid/missing `SARVAM_API_KEY` | Verify `.env` and restart `python app.py` |
+| `403` | Beta model gated on your key tier | Use `sarvam-105b` / `sarvam-105b-conversations` or request preview access |
+| `404` | Misspelled custom beta model ID | Check exact ID inside the **Beta Slot** manager |
+| `429` | Rate limit reached | Lower concurrent models per launch |
+| `502` / Timeout | Slow high-effort generation or network hiccup | Reduce `max_tokens` or `reasoning_effort` |
+
+---
 
 ## Run Locally
 
-```bash
-cd track-09-beta-testers
+```powershell
+cd c:\Users\lawan\Downloads\indus\track-09-beta-testers
 pip install -r requirements.txt
 python app.py
+# Open http://127.0.0.1:8009
 ```
 
-Open `http://127.0.0.1:8009`. Set `SARVAM_API_KEY` in your shell environment, `./.env`, or `../.env`.
-#
+Reads `SARVAM_API_KEY` automatically from environment, `./.env`, or `../.env` — never hardcoded or logged.
