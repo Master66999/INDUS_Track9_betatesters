@@ -128,5 +128,4 @@ python app.py
 ```
 
 Open `http://127.0.0.1:8009`. Set `SARVAM_API_KEY` in your shell environment, `./.env`, or `../.env`.
-#   I N D U S _ T r a c k 9 _ b e t a t e s t e r s  
- 
+#
