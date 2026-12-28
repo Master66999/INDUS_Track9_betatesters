@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrismBench // Speed Lab</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --panel: #111520;
+      --panel-2: #171c2b;
+      --border: #252c40;
+      --text: #e6ebf5;
+      --muted: #8b95ad;
+      --accent: #38bdf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, #131c31 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      font-size: 15px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 12px var(--emerald);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover { border-color: var(--accent); }
+    button:active { transform: translateY(1px); }
+
+    button.primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: #38bdf8;
+      color: #fff;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .kpi-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 24px;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .lanes {
+      display: grid;
+      gap: 12px;
+    }
+
+    .lane {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .lane-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+
+    .lane-stats {
+      display: flex;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .bar-track {
+      height: 10px;
+      background: #0b0e16;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #1e2436;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--emerald));
+      transition: width 0.04s linear;
+    }
+
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-family: var(--mono);
+      border: 1px solid var(--border);
+    }
+
+    .badge.win { color: var(--emerald); border-color: rgba(52, 211, 153, 0.4); background: rgba(52, 211, 153, 0.1); }
+    .badge.run { color: var(--accent); border-color: rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.1); }
+
+    .stream-box {
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      background: #07090e;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 76px;
+      max-height: 140px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    .ping-log {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <span class="dot"></span>
+        <span>PRISMBENCH // SPEED LAB</span>
+      </div>
+      <div class="controls">
+        <button class="primary" id="btnRace">▶ RUN TOKEN RACE</button>
+        <button id="btnPing">⚡ PING LOCAL API</button>
+        <button id="btnReset">↺ RESET</button>
+      </div>
+    </header>
+
+    <section class="grid">
+      <div class="kpi">
+        <div class="kpi-label">Fastest Winner</div>
+        <div class="kpi-val" id="kpiWinner">—</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Peak Throughput</div>
+        <div class="kpi-val" id="kpiTps">0 tok/s</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Best TTFT</div>
+        <div class="kpi-val" id="kpiTtft">— ms</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Local API RTT</div>
+        <div class="kpi-val" id="kpiPing">— ms</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <span>Parallel Token Stream Race (256 tokens)</span>
+        <span id="raceStatus">IDLE</span>
+      </div>
+      <div class="lanes" id="lanes"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <span>Leader Live Token Stream</span>
+        <span id="streamMeta">0 / 256 tokens</span>
+      </div>
+      <div class="stream-box" id="streamBox">Press "RUN TOKEN RACE" to start a high-frequency parallel benchmark simulation.</div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <span>Local Observatory Health Probe (127.0.0.1:8009)</span>
+        <span id="pingStatus">READY</span>
+      </div>
+      <div class="ping-log" id="pingLog">Click "PING LOCAL API" to measure real round-trip latency against /api/health.</div>
+    </section>
+  </div>
+
+  <script>
+    const MODELS = [
+      { id: "sarvam-105b", ttft: 190, tps: 118 },
+      { id: "glm5.3-flash", ttft: 110, tps: 168 },
+      { id: "gemma4", ttft: 145, tps: 142 },
+      { id: "qwen38-27b", ttft: 160, tps: 131 },
+      { id: "deepseekv4.1-flash-1017", ttft: 125, tps: 158 }
+    ];
+
+    const SAMPLE_TOKENS = (
+      "Initializing parallel inference pipeline... " +
+      "Validating JSON schema constraints: { \"status\": \"ok\", \"indic_tier\": \"native\", \"latency_ms\": 142.8 }. " +
+      "Streaming calibrated rubric scores across multi-turn context window without token drift or escaping errors. " +
+      "Benchmark pass complete: all assertions green."
+    ).split(" ");
+
+    const TARGET_TOKENS = 256;
+    let rafId = null;
+    let state = [];
+
+    const lanesEl = document.getElementById("lanes");
+    const streamBox = document.getElementById("streamBox");
+    const streamMeta = document.getElementById("streamMeta");
+    const raceStatus = document.getElementById("raceStatus");
+
+    function initLanes() {
+      state = MODELS.map(m => ({
+        ...m,
+        jitterTtft: m.ttft + (Math.random() * 40 - 20),
+        jitterTps: m.tps + (Math.random() * 22 - 11),
+        tokens: 0,
+        done: false,
+        finishMs: null
+      }));
+
+      lanesEl.innerHTML = state.map((m, idx) => `
+        <div class="lane" id="lane-${idx}">
+          <div class="lane-top">
+            <strong>${m.id}</strong>
+            <div class="lane-stats">
+              <span id="ttft-${idx}">TTFT: ${Math.round(m.jitterTtft)}ms</span>
+              <span id="tps-${idx}">0 tok/s</span>
+              <span class="badge" id="badge-${idx}">READY</span>
+            </div>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="bar-${idx}"></div></div>
+        </div>
+      `).join("");
+    }
+
+    function runRace() {
+      if (rafId) cancelAnimationFrame(rafId);
+      initLanes();
+      raceStatus.textContent = "RUNNING";
+      document.getElementById("kpiWinner").textContent = "—";
+      const start = performance.now();
+      let winnerSet = false;
+      let peakTps = 0;
+
+      function tick(now) {
+        const elapsed = now - start;
+        let allDone = true;
+        let leader = state[0];
+
+        state.forEach((m, idx) => {
+          if (m.done) return;
+          allDone = false;
+
+          const badge = document.getElementById(`badge-${idx}`);
+          const bar = document.getElementById(`bar-${idx}`);
+          const tpsEl = document.getElementById(`tps-${idx}`);
+
+          if (elapsed < m.jitterTtft) {
+            badge.textContent = "TTFT WAIT";
+            badge.className = "badge";
+            return;
+          }
+
+          const genSec = (elapsed - m.jitterTtft) / 1000;
+          m.tokens = Math.min(TARGET_TOKENS, Math.floor(genSec * m.jitterTps));
+          const pct = (m.tokens / TARGET_TOKENS) * 100;
+          bar.style.width = `${pct.toFixed(1)}%`;
+          tpsEl.textContent = `${Math.round(m.jitterTps)} tok/s`;
+
+          if (m.jitterTps > peakTps) peakTps = m.jitterTps;
+
+          if (m.tokens >= TARGET_TOKENS) {
+            m.done = true;
+            m.finishMs = elapsed;
+            if (!winnerSet) {
+              winnerSet = true;
+              badge.textContent = `WINNER · ${Math.round(elapsed)}ms`;
+              badge.className = "badge win";
+              document.getElementById("kpiWinner").textContent = m.id;
+              document.getElementById("kpiTtft").textContent = `${Math.round(m.jitterTtft)} ms`;
+            } else {
+              badge.textContent = `DONE · ${Math.round(elapsed)}ms`;
+              badge.className = "badge";
+            }
+          } else {
+            badge.textContent = `${m.tokens}/${TARGET_TOKENS}`;
+            badge.className = "badge run";
+          }
+
+          if (m.tokens > leader.tokens) leader = m;
+        });
+
+        document.getElementById("kpiTps").textContent = `${Math.round(peakTps)} tok/s`;
+        streamMeta.textContent = `${leader.tokens} / ${TARGET_TOKENS} tokens (${leader.id})`;
+        const words = [];
+        for (let i = 0; i < Math.min(leader.tokens, 80); i++) {
+          words.push(SAMPLE_TOKENS[i % SAMPLE_TOKENS.length]);
+        }
+        streamBox.textContent = words.join(" ") || "Waiting for first token...";
+
+        if (!allDone) {
+          rafId = requestAnimationFrame(tick);
+        } else {
+          raceStatus.textContent = "COMPLETE";
+        }
+      }
+
+      rafId = requestAnimationFrame(tick);
+    }
+
+    async function pingApi() {
+      const pingStatus = document.getElementById("pingStatus");
+      const pingLog = document.getElementById("pingLog");
+      pingStatus.textContent = "PROBING...";
+      const t0 = performance.now();
+      try {
+        const res = await fetch("http://127.0.0.1:8009/api/health", { cache: "no-store" });
+        const rtt = Math.round(performance.now() - t0);
+        const data = await res.json();
+        document.getElementById("kpiPing").textContent = `${rtt} ms`;
+        pingStatus.textContent = `HTTP ${res.status}`;
+        pingLog.textContent = `Connected to PrismBench Arena (${rtt} ms RTT) · Models loaded: ${data.models ? data.models.length : "ok"} · API key configured: ${Boolean(data.api_key_configured)}`;
+      } catch (err) {
+        const rtt = Math.round(performance.now() - t0);
+        pingStatus.textContent = "OFFLINE";
+        pingLog.textContent = `Local API not reachable at 127.0.0.1:8009 (${rtt} ms). Run "python app.py" to enable live health probing.`;
+      }
+    }
+
+    document.getElementById("btnRace").addEventListener("click", runRace);
+    document.getElementById("btnPing").addEventListener("click", pingApi);
+    document.getElementById("btnReset").addEventListener("click", () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      initLanes();
+      raceStatus.textContent = "IDLE";
+      streamMeta.textContent = "0 / 256 tokens";
+      streamBox.textContent = 'Press "RUN TOKEN RACE" to start a high-frequency parallel benchmark simulation.';
+    });
+
+    initLanes();
+  </script>
+</body>
+</html>
